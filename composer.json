@@ -1,0 +1,36 @@
+{
+    "name": "eduardocruz/daywatch",
+    "description": "Daywatch: drop-in reporter for a Watch server: captures requests, exceptions, jobs, scheduled tasks and commands from a Laravel app with no per-route code.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/http": "^10.0|^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^10.5|^11.0|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Daywatch\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Daywatch\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Daywatch\\WatchServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "minimum-stability": "stable"
+}
