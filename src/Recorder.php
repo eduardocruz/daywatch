@@ -33,12 +33,45 @@ class Recorder
             return;
         }
 
+        if (isset($event['message']) && is_string($event['message'])) {
+            $event['message'] = $this->scrub($event['message']);
+        }
+
         $event['occurred_at_ms'] ??= (int) round(microtime(true) * 1000);
         $this->events[] = $event;
 
         if (count($this->events) >= (int) ($this->config['batch_size'] ?? 100)) {
             $this->flush();
         }
+    }
+
+    /**
+     * Strips what a visitor could have typed into an error message (emails, IPs, long numbers,
+     * long tokens, the value in a duplicate-key or constraint error) and caps its length.
+     */
+    public function scrub(string $message): string
+    {
+        if ((bool) ($this->config['redact'] ?? true)) {
+            $message = preg_replace([
+                '/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/',
+                '/\b\d{1,3}(?:\.\d{1,3}){3}\b/',
+                '/\b[A-Za-z0-9_\-]{32,}\b/',
+                '/(Duplicate entry )\'[^\']*\'/i',
+                '/(Key \([^)]*\)=)\([^)]*\)/',
+                '/\b\d{6,}\b/',
+            ], [
+                '[email]',
+                '[ip]',
+                '[token]',
+                '$1\'[redacted]\'',
+                '$1([redacted])',
+                '[number]',
+            ], $message) ?? '';
+        }
+
+        $limit = (int) ($this->config['message_limit'] ?? 500);
+
+        return mb_strlen($message) > $limit ? mb_substr($message, 0, $limit).'…' : $message;
     }
 
     /** Leave a trace of a monitor failure in the app log, never throwing. */

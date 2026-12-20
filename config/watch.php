@@ -22,4 +22,9 @@ return [
 
     // Seconds the app will wait on Watch. Reporting must never slow the app down.
     'timeout' => 1.0,
+
+    // Strip emails, IPs, long numbers, tokens and duplicate-key values from exception messages
+    // before they leave the app, and cap their length.
+    'redact' => env('WATCH_REDACT', true),
+    'message_limit' => 500,
 ];

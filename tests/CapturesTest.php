@@ -170,4 +170,24 @@ class CapturesTest extends TestCase
 
         $this->artisan('watch:test')->expectsOutputToContain('token is wrong')->assertExitCode(1);
     }
+
+    public function test_exception_messages_are_scrubbed_before_leaving_the_app(): void
+    {
+        $recorder = new \Daywatch\Recorder(['enabled' => true, 'token' => 't', 'url' => 'https://watch.test']);
+
+        $clean = $recorder->scrub("Duplicate entry 'ana@example.com' for key users.email from 10.0.0.12 order 123456789 tok ".str_repeat('a', 40));
+
+        $this->assertStringNotContainsString('ana@example.com', $clean);
+        $this->assertStringNotContainsString('10.0.0.12', $clean);
+        $this->assertStringNotContainsString('123456789', $clean);
+        $this->assertStringNotContainsString(str_repeat('a', 40), $clean);
+        $this->assertStringContainsString('Duplicate entry', $clean);
+    }
+
+    public function test_long_messages_are_capped(): void
+    {
+        $recorder = new \Daywatch\Recorder(['message_limit' => 20, 'redact' => false]);
+
+        $this->assertSame(21, mb_strlen($recorder->scrub(str_repeat('x', 100))));
+    }
 }
