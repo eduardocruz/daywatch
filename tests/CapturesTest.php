@@ -66,6 +66,18 @@ class CapturesTest extends TestCase
             && $request->hasHeader('Authorization', 'Bearer tlw_test'));
     }
 
+    public function test_each_batch_says_which_laravel_and_php_the_app_runs_on(): void
+    {
+        Http::fake();
+        Route::get('/fine', fn () => 'ok');
+
+        $this->get('/fine')->assertOk();
+        $this->flush();
+
+        Http::assertSent(fn (ClientRequest $request) => $request['stack'] === 'Laravel '.$this->app->version()
+            .', PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.'.'.PHP_RELEASE_VERSION);
+    }
+
     public function test_sampling_drops_successes_but_never_a_server_error(): void
     {
         Http::fake();
