@@ -97,6 +97,12 @@ class Recorder
         return $failed || $rate >= 1.0 || ($rate > 0 && mt_rand() / mt_getrandmax() < $rate);
     }
 
+    /** What the app runs on, e.g. "Laravel 12.1.0, PHP 8.4.2". Built from the numbers: PHP_VERSION can carry a distro suffix. */
+    private function stack(): string
+    {
+        return sprintf('Laravel %s, PHP %d.%d.%d', app()->version(), PHP_MAJOR_VERSION, PHP_MINOR_VERSION, PHP_RELEASE_VERSION);
+    }
+
     public function flush(): void
     {
         if ($this->sending || $this->events === [] || ! $this->enabled()) {
@@ -111,7 +117,7 @@ class Recorder
                 ->acceptJson()
                 ->timeout((float) ($this->config['timeout'] ?? 1.0))
                 ->connectTimeout((float) ($this->config['timeout'] ?? 1.0))
-                ->post(rtrim($this->config['url'], '/').'/api/watch/events', ['events' => $batch]);
+                ->post(rtrim($this->config['url'], '/').'/api/watch/events', ['events' => $batch, 'stack' => $this->stack()]);
 
             if ($response->failed()) {
                 \Daywatch\Recorder::report('watch: server answered '.$response->status());
